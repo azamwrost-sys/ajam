@@ -56,6 +56,22 @@ export const PROJECTS: ProjectItem[] = [
     image: ASSETS.projectEbook,
   },
   {
+    id: 'arc-archive',
+    category: 'IT',
+    kind: 'Arsip ARC 01–16',
+    title: 'ARC 01–16',
+    summary: 'Kumpulan tugas dan dokumentasi belajar IT dari ARC 01 hingga ARC 16 di Google Drive.',
+    details:
+      'Arsip khusus seluruh tugas IT mulai dari ARC 01 sampai ARC 16 yang dikelompokkan ke dalam empat fase utama: Digital Fluency, Digital Product, Brand Design, dan UI/UX Design.',
+    highlights: [
+      'ARC 01–04: Digital Fluency (Agustus)',
+      'ARC 05–08: Digital Product (September)',
+      'ARC 09–12: Brand Design (Oktober)',
+      'ARC 13–16: UI/UX Design (November)',
+    ],
+    image: ASSETS.buktiFolderArc,
+  },
+  {
     id: 'aqidatuna',
     category: 'DEEN',
     kind: 'Artikel',
@@ -195,51 +211,120 @@ export interface ArcPhase {
   featured?: boolean;
   output: string;
   outcome: string;
+  folderUrl?: string;
 }
+
+export const ARC_DRIVE_FOLDER_URL =
+  'https://drive.google.com/drive/folders/1_t6tYPPQLW855ByFW2kRBZyNnSCFvwNJ';
+
+export const ARC_PHASE_FOLDER_URLS = {
+  P01: 'https://drive.google.com/drive/folders/1KnqPuW9_x8SE3qqFeenwUKGQLO44HyQ7',
+  P02: 'https://drive.google.com/drive/folders/1SYotm6a9xlXGFbd4W2LPgdYGO1dauJY2',
+  P03: 'https://drive.google.com/drive/folders/1KPDXNlcoN2UlWA1OgDJ5rGUUdC1rQoR3',
+  P04: 'https://drive.google.com/drive/folders/1TnNmZ38tUlAcMx1LUTMoBsYgTBLrTAaL',
+} as const;
 
 export const ARC_PHASES: ArcPhase[] = [
   {
     code: 'P01',
     title: 'Digital Fluency',
     range: 'ARC01–04 · Agustus',
-    output: 'My Digital Learning System — sistem folder Local & Drive yang rapi.',
+    output: 'Bagaimana cara belajar, belajar merapikan folder dan menyamakan.',
     outcome:
-      'Paham hardware, OS, dan aplikasi; terampil manajemen sistem dan troubleshooting untuk masalah digital sehari-hari.',
+      'Paham komponen komputer & PC, belajar dan mengenal OS, serta menyelesaikan masalah dalam keseharian.',
+    folderUrl: ARC_PHASE_FOLDER_URLS.P01,
   },
   {
     code: 'P02',
     title: 'Digital Product',
     range: 'ARC05–08 · September',
     featured: true,
-    output: 'My First Digital Product — e-book orisinal di Canva.',
+    output: 'Membuat rencana jualan online, e-book pertama kali dibuat di Canva.',
     outcome:
-      'Menguasai komunikasi visual dan product thinking untuk mengubah ilmu yang dipelajari menjadi produk digital bermanfaat.',
+      'Menguasai komunikasi dan berpikir (product thinking) untuk jualan serta menjadikan produk bermanfaat.',
+    folderUrl: ARC_PHASE_FOLDER_URLS.P02,
   },
   {
     code: 'P03',
     title: 'Brand Design',
     range: 'ARC09–12 · Oktober',
-    output: 'My Personal Brand Identity System — logo personal & brand kit di Figma.',
+    output: 'Membuat identitas lewat logo.',
     outcome:
-      'Paham audiens dan positioning; mampu merancang identitas visual sendiri dan menerapkannya konsisten lintas media.',
+      'Membuat audiens paham terhadap apa yang mau disampaikan, membuat logo sendiri untuk identitas, dan menggunakan logo yang berkesan.',
+    folderUrl: ARC_PHASE_FOLDER_URLS.P03,
   },
   {
     code: 'P04',
     title: 'UI/UX Design',
     range: 'ARC13–16 · November',
-    output: 'My Branded Portfolio Prototype — desain antarmuka & prototipe di Figma.',
+    output: 'Membuat portofolio pakai AI yang tersedia, buat kerangkanya di Figma.',
     outcome:
-      'Mengerti struktur UX, alur pengguna, dan hierarki visual, serta mampu merevisi desain berdasarkan evaluasi nyata.',
+      'Mempelajari alur perjalanan web, menyatukan satu tombol ke tombol yang lain, serta bisa merevisi dengan AI dan memberikan bukti nyata.',
+    folderUrl: ARC_PHASE_FOLDER_URLS.P04,
   },
   {
     code: 'P05',
     title: 'Final Capstone',
     range: 'ARC17 · Desember',
-    output: 'My Creative Learning Portfolio — website live, rangkuman korelasi fase, dan presentasi.',
+    output: 'Berkreasi di web dengan AI, merangkum dan mengkorelasikan.',
     outcome:
-      'Mampu merangkai perjalanan dari Computer User menjadi Digital Product Designer dan mengomunikasikan nilai karya.',
+      'Mampu merangkum perjalanan dari awal hingga akhir penutup dan menjadi pembelajaran digital.',
   },
 ];
+
+export type ArcGroupFilter = 'Semua' | 'P01' | 'P02' | 'P03' | 'P04';
+
+export interface ArcModuleItem {
+  id: string;
+  code: string;
+  phaseCode: Exclude<ArcGroupFilter, 'Semua'>;
+  phaseTitle: string;
+  month: string;
+  url: string;
+}
+
+export const ARC_MODULES: ArcModuleItem[] = Array.from({ length: 16 }, (_, idx) => {
+  const num = idx + 1;
+  const code = `ARC ${String(num).padStart(2, '0')}`;
+  if (num <= 4) {
+    return {
+      id: `arc-${num}`,
+      code,
+      phaseCode: 'P01',
+      phaseTitle: 'Digital Fluency',
+      month: 'Agustus',
+      url: ARC_PHASE_FOLDER_URLS.P01,
+    };
+  }
+  if (num <= 8) {
+    return {
+      id: `arc-${num}`,
+      code,
+      phaseCode: 'P02',
+      phaseTitle: 'Digital Product',
+      month: 'September',
+      url: ARC_PHASE_FOLDER_URLS.P02,
+    };
+  }
+  if (num <= 12) {
+    return {
+      id: `arc-${num}`,
+      code,
+      phaseCode: 'P03',
+      phaseTitle: 'Brand Design',
+      month: 'Oktober',
+      url: ARC_PHASE_FOLDER_URLS.P03,
+    };
+  }
+  return {
+    id: `arc-${num}`,
+    code,
+    phaseCode: 'P04',
+    phaseTitle: 'UI/UX Design',
+    month: 'November',
+    url: ARC_PHASE_FOLDER_URLS.P04,
+  };
+});
 
 export interface JourneyStep {
   number: string;

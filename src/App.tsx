@@ -19,6 +19,9 @@ import {
 } from 'lucide-react';
 import {
   ACHIEVEMENT_GROUPS,
+  ARC_DRIVE_FOLDER_URL,
+  ARC_MODULES,
+  ARC_PHASE_FOLDER_URLS,
   ARC_PHASES,
   ASSETS,
   EDUCATION_ITEMS,
@@ -27,6 +30,7 @@ import {
   MASCOT_TIPS,
   PROJECTS,
   VLOG_ITEMS,
+  type ArcGroupFilter,
   type HobbyItem,
   type ProjectItem,
   type WorkCategory,
@@ -63,9 +67,12 @@ export function App() {
   const [heroEntered, setHeroEntered] = React.useState(false);
   const [activeSchoolId, setActiveSchoolId] = React.useState<string>('hsi');
   const [schoolGalleryVisible, setSchoolGalleryVisible] = React.useState(false);
+  const [showItArcPanel, setShowItArcPanel] = React.useState(false);
+  const [arcGroupFilter, setArcGroupFilter] = React.useState<ArcGroupFilter>('Semua');
 
   const heroRef = React.useRef<HTMLElement | null>(null);
   const schoolGalleryRef = React.useRef<HTMLDivElement | null>(null);
+  const arcPanelRef = React.useRef<HTMLDivElement | null>(null);
 
   const activeSchool =
     EDUCATION_ITEMS.find((item) => item.id === activeSchoolId) ?? EDUCATION_ITEMS[2];
@@ -159,6 +166,19 @@ export function App() {
         : PROJECTS.filter((p) => p.category === activeCategory);
 
   const showVlogPanel = activeCategory === 'Semua' || activeCategory === 'EN';
+  const showItArcSection =
+    showItArcPanel && (activeCategory === 'Semua' || activeCategory === 'IT');
+  const filteredArcModules =
+    arcGroupFilter === 'Semua'
+      ? ARC_MODULES
+      : ARC_MODULES.filter((item) => item.phaseCode === arcGroupFilter);
+
+  const handleOpenArcPanel = () => {
+    setShowItArcPanel(true);
+    window.setTimeout(() => {
+      arcPanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 60);
+  };
 
   const handleGoalScore = React.useCallback(() => {
     setGoalCount((c) => c + 1);
@@ -484,7 +504,7 @@ export function App() {
             <div className="mt-12 grid grid-cols-2 gap-4 border-t border-[#E0B454]/20 pt-7 sm:mt-16 sm:grid-cols-4 sm:gap-6">
               <div>
                 <p className="font-display text-lg font-bold tabular-nums text-[#FAF6F0] sm:text-xl">
-                  3 Karya · 8 Vlog
+                  4 Karya · 8 Vlog
                 </p>
                 <p className="mt-0.5 text-xs text-[#D6C3B3]">IT, DEEN, EN & Mandiri</p>
               </div>
@@ -614,7 +634,15 @@ export function App() {
 
             {/* Project cards */}
             {filteredProjects.length > 0 && (
-              <div className="mt-10 grid gap-6 md:grid-cols-3">
+              <div
+                className={`mt-10 grid gap-6 ${
+                  filteredProjects.length === 4
+                    ? 'sm:grid-cols-2 lg:grid-cols-4'
+                    : filteredProjects.length === 2
+                      ? 'sm:grid-cols-2'
+                      : 'sm:grid-cols-2 lg:grid-cols-3'
+                }`}
+              >
                 {filteredProjects.map((project) => (
                   <article
                     key={project.id}
@@ -638,17 +666,142 @@ export function App() {
                       <p className="mt-2.5 flex-1 text-sm leading-relaxed text-[#D6C3B3]">
                         {project.summary}
                       </p>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProject(project)}
-                        className="mt-5 inline-flex w-fit cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#F0D28B] transition-colors hover:text-[#E0B454] focus-visible:outline-2 focus-visible:outline-[#E0B454]"
-                      >
-                        <span>Lihat detail</span>
-                        <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </button>
+                      <div className="mt-5 flex flex-wrap items-center gap-3">
+                        {project.id === 'arc-archive' ? (
+                          <button
+                            type="button"
+                            onClick={handleOpenArcPanel}
+                            aria-expanded={showItArcPanel}
+                            className="inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-lg bg-[#E0B454] px-3.5 py-2 text-xs font-semibold text-[#14060D] transition-colors hover:bg-[#F0D28B] focus-visible:outline-2 focus-visible:outline-[#E0B454]"
+                          >
+                            <FolderOpen className="h-3.5 w-3.5" />
+                            <span>Selengkapnya</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProject(project)}
+                            className="inline-flex w-fit cursor-pointer items-center gap-1.5 text-sm font-semibold text-[#F0D28B] transition-colors hover:text-[#E0B454] focus-visible:outline-2 focus-visible:outline-[#E0B454]"
+                          >
+                            <span>Lihat detail</span>
+                            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </article>
                 ))}
+              </div>
+            )}
+
+            {/* Expandable IT ARC 01–16 archive panel */}
+            {showItArcSection && (
+              <div
+                ref={arcPanelRef}
+                className="animate-modal-enter mt-10 rounded-2xl border border-[#E0B454]/45 bg-gradient-to-br from-[#2E0E1E] via-[#220A16] to-[#14060D] p-6 shadow-2xl sm:p-8"
+              >
+                <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
+                  <div>
+                    <p className="text-xs font-medium tracking-wide text-[#E0B454]">
+                      IT <span className="mx-1 text-[#E0B454]/50">·</span> Arsip Google Drive
+                    </p>
+                    <h3 className="font-display mt-1.5 text-2xl font-bold text-[#FAF6F0]">
+                      Kategori ARC 01–16
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-[#D6C3B3] sm:text-sm">
+                      Pilih kategori fase atau langsung buka folder Google Drive untuk melihat semua file tugas.
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+                    <a
+                      href={
+                        arcGroupFilter === 'Semua'
+                          ? ARC_DRIVE_FOLDER_URL
+                          : ARC_PHASE_FOLDER_URLS[arcGroupFilter]
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#E0B454] px-4 py-2 text-xs font-semibold text-[#14060D] transition-colors hover:bg-[#F0D28B] sm:text-sm"
+                    >
+                      <FolderOpen className="h-4 w-4" />
+                      <span>
+                        {arcGroupFilter === 'Semua'
+                          ? 'Buka Folder Utama'
+                          : `Buka ${ARC_PHASES.find((p) => p.code === arcGroupFilter)?.title ?? 'Folder'}`}
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setShowItArcPanel(false)}
+                      aria-label="Tutup daftar ARC 01 sampai 16"
+                      className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#E0B454]/30 bg-[#14060D]/80 px-3.5 py-2 text-xs font-medium text-[#D6C3B3] transition-colors hover:border-[#E0B454] hover:text-[#FAF6F0] sm:text-sm"
+                    >
+                      <X className="h-4 w-4" />
+                      <span>Tutup</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Phase filter tabs */}
+                <div
+                  role="tablist"
+                  aria-label="Filter fase ARC 01 sampai 16"
+                  className="mt-6 flex flex-wrap gap-2"
+                >
+                  {(
+                    [
+                      { key: 'Semua', label: 'Semua (ARC 01–16)' },
+                      { key: 'P01', label: 'ARC 01–04 · Digital Fluency' },
+                      { key: 'P02', label: 'ARC 05–08 · Digital Product' },
+                      { key: 'P03', label: 'ARC 09–12 · Brand Design' },
+                      { key: 'P04', label: 'ARC 13–16 · UI/UX Design' },
+                    ] as { key: ArcGroupFilter; label: string }[]
+                  ).map((tab) => {
+                    const active = arcGroupFilter === tab.key;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        onClick={() => setArcGroupFilter(tab.key)}
+                        className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#E0B454] ${
+                          active
+                            ? 'bg-[#E0B454] text-[#14060D]'
+                            : 'border border-[#E0B454]/22 bg-[#14060D]/75 text-[#D6C3B3] hover:border-[#E0B454]/60 hover:text-[#FAF6F0]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* ARC 01–16 cards */}
+                <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {filteredArcModules.map((arc) => (
+                    <a
+                      key={arc.id}
+                      href={arc.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex flex-col justify-between gap-2 rounded-xl border border-[#E0B454]/20 bg-[#14060D]/80 p-3.5 transition-colors hover:border-[#E0B454]/75 hover:bg-[#2E0E1E] sm:p-4"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-display text-sm font-bold tabular-nums text-[#F0D28B] sm:text-base">
+                          {arc.code}
+                        </span>
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#D6C3B3]/70 transition-colors group-hover:text-[#E0B454]" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-medium text-[#FAF6F0]/90">{arc.phaseTitle}</p>
+                        <p className="mt-0.5 text-[11px] text-[#D6C3B3]">{arc.month}</p>
+                      </div>
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
 
@@ -824,12 +977,25 @@ export function App() {
                   </h3>
                   <p className="mt-1 text-xs text-[#D6C3B3]">{phase.range}</p>
 
-                  <div className="mt-4 border-t border-[#E0B454]/15 pt-4 text-xs leading-relaxed text-[#FAF6F0]/90">
+                  <div className="mt-4 flex-1 border-t border-[#E0B454]/15 pt-4 text-xs leading-relaxed text-[#FAF6F0]/90">
                     <p className="font-semibold text-[#F0D28B]">Output</p>
                     <p className="mt-1 text-[#D6C3B3]">{phase.output}</p>
                     <p className="mt-3 font-semibold text-[#F0D28B]">Outcome</p>
                     <p className="mt-1 text-[#D6C3B3]">{phase.outcome}</p>
                   </div>
+
+                  {phase.folderUrl && (
+                    <a
+                      href={phase.folderUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex w-fit items-center gap-1.5 text-xs font-semibold text-[#F0D28B] transition-colors hover:text-[#E0B454]"
+                    >
+                      <FolderOpen className="h-3.5 w-3.5" />
+                      <span>Buka folder</span>
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
               ))}
             </div>
